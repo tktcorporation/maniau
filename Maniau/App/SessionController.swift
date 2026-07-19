@@ -32,9 +32,14 @@ final class SessionController {
     func complete(task: PrepSessionTask) throws {
         task.completedAt = .now
         try context.save()
+        // Task {} のクロージャは Main Actor で実行される保証がないため、
+        // @Model への参照 (currentPhase / session.targetDepartureTime) は
+        // Task 生成前に Sendable な値としてローカルに退避しておく。
+        let phase = currentPhase
+        let targetDepartureTime = session.targetDepartureTime
+        // Live Activity 更新はベストエフォート。失敗しても本体の永続化はブロックしない
         Task {
-            // Live Activity 更新はベストエフォート。失敗しても本体の永続化はブロックしない
-            await LiveActivityController.update(phase: currentPhase, targetDepartureTime: session.targetDepartureTime)
+            await LiveActivityController.update(phase: phase, targetDepartureTime: targetDepartureTime)
         }
     }
 
