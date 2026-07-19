@@ -15,6 +15,7 @@ struct PrepLiveActivityWidget: Widget {
                 Image(systemName: "figure.walk")
             } compactTrailing: {
                 Text(context.state.targetDepartureTime, style: .timer)
+                    .foregroundStyle(context.state.targetDepartureTime < .now ? .red : .primary)
             } minimal: {
                 Image(systemName: "figure.walk")
             }
@@ -26,7 +27,10 @@ struct PrepLiveActivityWidget: Widget {
         switch state.phase {
         case .inProgress(let currentTaskName, let remainingCount):
             VStack(alignment: .leading) {
-                Text(currentTaskName).font(.headline)
+                Text(currentTaskName)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text("残り\(remainingCount)件・目標 \(state.targetDepartureTime.formatted(date: .omitted, time: .shortened))")
                     .font(.caption)
             }
