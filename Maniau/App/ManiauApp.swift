@@ -5,7 +5,9 @@ import SwiftData
 struct ManiauApp: App {
     var body: some Scene {
         WindowGroup {
-            TemplateListView()
+            LaunchHealthCheckView {
+                TemplateListView()
+            }
         }
         .modelContainer(for: [TodoTemplate.self, PrepSession.self, PrepSessionTask.self])
     }
