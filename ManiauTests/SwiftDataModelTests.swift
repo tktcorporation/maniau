@@ -35,5 +35,25 @@ final class SwiftDataModelTests: XCTestCase {
 
         let fetched = try context.fetch(FetchDescriptor<PrepSession>())
         XCTAssertEqual(fetched.first?.tasks.count, 2)
+
+        XCTAssertTrue(task1.session === fetched.first)
+        XCTAssertTrue(task2.session === fetched.first)
+    }
+
+    func test_PrepSessionを削除するとPrepSessionTaskも削除される() throws {
+        let container = try makeInMemoryContainer()
+        let context = ModelContext(container)
+
+        let session = PrepSession(targetDepartureTime: Date())
+        let task = PrepSessionTask(name: "歯磨き", sortOrder: 0, session: session)
+        context.insert(session)
+        context.insert(task)
+        try context.save()
+
+        context.delete(session)
+        try context.save()
+
+        let fetchedTasks = try context.fetch(FetchDescriptor<PrepSessionTask>())
+        XCTAssertTrue(fetchedTasks.isEmpty)
     }
 }
