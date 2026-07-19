@@ -32,10 +32,18 @@ final class SessionController {
     func complete(task: PrepSessionTask) throws {
         task.completedAt = .now
         try context.save()
+        Task {
+            // Live Activity 更新はベストエフォート。失敗しても本体の永続化はブロックしない
+            await LiveActivityController.update(phase: currentPhase, targetDepartureTime: session.targetDepartureTime)
+        }
     }
 
     func recordDeparture(at date: Date = .now) throws {
         session.departedAt = date
         try context.save()
+        Task {
+            // Live Activity 終了はベストエフォート。失敗しても本体の永続化はブロックしない
+            await LiveActivityController.endAll()
+        }
     }
 }
