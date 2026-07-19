@@ -6,7 +6,7 @@ enum SessionFactory {
         targetDepartureTime: Date,
         templates: [TodoTemplate],
         context: ModelContext
-    ) -> PrepSession {
+    ) throws -> PrepSession {
         let session = PrepSession(targetDepartureTime: targetDepartureTime)
         context.insert(session)
 
@@ -15,6 +15,7 @@ enum SessionFactory {
             context.insert(task)
         }
 
+        try context.save()
         return session
     }
 }

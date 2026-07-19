@@ -16,7 +16,7 @@ final class SessionFactoryTests: XCTestCase {
         templates.forEach { context.insert($0) }
 
         let target = Date()
-        let session = SessionFactory.makeSession(
+        let session = try SessionFactory.makeSession(
             targetDepartureTime: target,
             templates: templates,
             context: context
