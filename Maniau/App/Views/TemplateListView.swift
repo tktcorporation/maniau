@@ -34,8 +34,9 @@ struct TemplateListView: View {
     }
 
     private func addTemplate() {
+        let trimmed = newTemplateName.trimmingCharacters(in: .whitespaces)
         let nextOrder = (templates.map(\.sortOrder).max() ?? -1) + 1
-        context.insert(TodoTemplate(name: newTemplateName, sortOrder: nextOrder))
+        context.insert(TodoTemplate(name: trimmed, sortOrder: nextOrder))
         newTemplateName = ""
     }
 
