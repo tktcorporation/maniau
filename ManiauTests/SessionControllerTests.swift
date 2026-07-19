@@ -30,4 +30,18 @@ final class SessionControllerTests: XCTestCase {
         }
         XCTAssertEqual(controller.currentPhase, .awaitingDeparture)
     }
+
+    func test_recordDepartureでsessionのdepartedAtが設定される() throws {
+        let controller = try makeController()
+        let departureDate = Date(timeIntervalSince1970: 1_700_000_000)
+        try controller.recordDeparture(at: departureDate)
+        XCTAssertEqual(controller.session.departedAt, departureDate)
+    }
+
+    func test_sortOrderが後のタスクを先に完了しても正しい現在タスクが得られる() throws {
+        let controller = try makeController()
+        let laterTask = controller.sortedTasks.first { $0.sortOrder == 1 }!
+        try controller.complete(task: laterTask)
+        XCTAssertEqual(controller.currentPhase, .inProgress(currentTaskName: "歯磨き", remainingCount: 1))
+    }
 }
