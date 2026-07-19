@@ -1,0 +1,62 @@
+name: Maniau
+options:
+  bundleIdPrefix: com.tktcorporation
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Maniau:
+    type: application
+    platform: iOS
+    sources:
+      - Maniau/App
+      - Maniau/Shared
+    info:
+      path: Maniau/App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        NSLocationAlwaysAndWhenInUseUsageDescription: "出発準備の完了を検知するため、自宅周辺の位置情報を使用します。"
+        NSLocationWhenInUseUsageDescription: "出発準備の完了を検知するため、位置情報を使用します。"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tktcorporation.maniau
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: Maniau/App/Maniau.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.tktcorporation.maniau
+    dependencies:
+      - target: ManiauWidgetExtension
+        embed: true
+  ManiauWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Maniau/Widget
+      - Maniau/Shared
+    info:
+      path: Maniau/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: ManiauWidget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tktcorporation.maniau.widget
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: Maniau/Widget/ManiauWidgetExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.tktcorporation.maniau
+  ManiauTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - ManiauTests
+    dependencies:
+      - target: Maniau
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tktcorporation.maniau.tests

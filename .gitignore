@@ -1,0 +1,6 @@
+# Xcode
+*.xcodeproj/
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
