@@ -13,12 +13,33 @@ struct RootRouterView: View {
     @Environment(\.modelContext) private var context
     @Query(filter: SessionRestorer.ongoingSessionPredicate)
     private var ongoingSessions: [PrepSession]
+    // SessionControllerをbody内で毎回newすると、@Queryが同一contextへの無関係なsave
+    // (例: complete(task:)のチェックボックス操作そのもの)でも再評価されうるため、
+    // そのたびにSessionViewへ別インスタンスが渡されてしまう。対象セッションが変わった
+    // ときだけ作り直すよう@Stateに保持する。
+    @State private var controller: SessionController?
 
     var body: some View {
-        if let ongoingSession = ongoingSessions.first {
-            SessionView(controller: SessionController(session: ongoingSession, context: context))
+        Group {
+            if let controller {
+                SessionView(controller: controller)
+            } else {
+                TemplateListView()
+            }
+        }
+        .onChange(of: ongoingSessions.first?.persistentModelID) { _, _ in
+            syncController()
+        }
+        .onAppear(perform: syncController)
+    }
+
+    private func syncController() {
+        if let session = ongoingSessions.first {
+            if controller?.session.persistentModelID != session.persistentModelID {
+                controller = SessionController(session: session, context: context)
+            }
         } else {
-            TemplateListView()
+            controller = nil
         }
     }
 }

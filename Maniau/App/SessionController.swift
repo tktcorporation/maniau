@@ -31,7 +31,14 @@ final class SessionController {
 
     func complete(task: PrepSessionTask) throws {
         task.completedAt = .now
-        try context.save()
+        do {
+            try context.save()
+        } catch {
+            // save失敗時にメモリ上の変更だけが残ると、永続化されていないのに
+            // completedAtが設定済みに見えてしまう(UIとディスクの状態が食い違う)ため巻き戻す。
+            task.completedAt = nil
+            throw error
+        }
         // Task {} のクロージャは Main Actor で実行される保証がないため、
         // @Model への参照 (currentPhase / session.targetDepartureTime) は
         // Task 生成前に Sendable な値としてローカルに退避しておく。
@@ -45,7 +52,15 @@ final class SessionController {
 
     func recordDeparture(at date: Date = .now) throws {
         session.departedAt = date
-        try context.save()
+        do {
+            try context.save()
+        } catch {
+            // save失敗時にdepartedAtがメモリ上だけ設定された状態を放置すると、
+            // RootRouterViewの@Queryがセッション完了と誤認してTemplateListViewへ
+            // ルーティングしてしまう(ディスク上はdepartedAt == nilのまま)ため巻き戻す。
+            session.departedAt = nil
+            throw error
+        }
         Task {
             // Live Activity 終了はベストエフォート。失敗しても本体の永続化はブロックしない
             await LiveActivityController.endAll()
