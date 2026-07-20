@@ -5,7 +5,7 @@ import CoreLocation
 /// 自宅位置の登録画面。地図を長押しするとその座標を自宅として `UserDefaults`（`@AppStorage`）に保存し、
 /// アプリ再起動後も保持される。保存済みの自宅位置があれば表示時にピンとカメラ位置へ反映する。
 ///
-/// ナビゲーションへの組み込みは別タスクで行うため、ここでは単体の `View` として完結させる。
+/// `TemplateListView` のツールバーから `NavigationLink` で到達する。
 struct HomeLocationSetupView: View {
     @AppStorage(HomeLocationStore.latitudeKey) private var homeLatitude: Double?
     @AppStorage(HomeLocationStore.longitudeKey) private var homeLongitude: Double?
