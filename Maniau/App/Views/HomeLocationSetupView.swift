@@ -7,8 +7,8 @@ import CoreLocation
 ///
 /// ナビゲーションへの組み込みは別タスクで行うため、ここでは単体の `View` として完結させる。
 struct HomeLocationSetupView: View {
-    @AppStorage("homeLatitude") private var homeLatitude: Double?
-    @AppStorage("homeLongitude") private var homeLongitude: Double?
+    @AppStorage(HomeLocationStore.latitudeKey) private var homeLatitude: Double?
+    @AppStorage(HomeLocationStore.longitudeKey) private var homeLongitude: Double?
 
     @State private var cameraPosition: MapCameraPosition
     @State private var homeCoordinate: CLLocationCoordinate2D?

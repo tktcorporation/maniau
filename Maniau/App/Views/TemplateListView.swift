@@ -5,15 +5,24 @@ struct TemplateListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TodoTemplate.sortOrder) private var templates: [TodoTemplate]
     @State private var newTemplateName = ""
+    @State private var targetDepartureTime = Date()
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(templates) { template in
-                    Text(template.name)
+                Section {
+                    DatePicker("目標出発時刻", selection: $targetDepartureTime, displayedComponents: .hourAndMinute)
+                    Button("準備を始める", action: startSession)
+                        .disabled(templates.isEmpty)
                 }
-                .onDelete(perform: delete)
-                .onMove(perform: move)
+
+                Section {
+                    ForEach(templates) { template in
+                        Text(template.name)
+                    }
+                    .onDelete(perform: delete)
+                    .onMove(perform: move)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -31,6 +40,16 @@ struct TemplateListView: View {
             }
             .navigationTitle("出発準備タスク")
         }
+    }
+
+    /// セッション開始後は `RootRouterView` の `@Query` が新規 `PrepSession` を検知して
+    /// `SessionView` へルーティングするため、生成結果を自身では使わない。
+    private func startSession() {
+        _ = try? SessionFactory.makeSession(
+            targetDepartureTime: targetDepartureTime,
+            templates: templates,
+            context: context
+        )
     }
 
     private func addTemplate() {
