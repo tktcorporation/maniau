@@ -6,7 +6,7 @@ struct ManiauApp: App {
     var body: some Scene {
         WindowGroup {
             LaunchHealthCheckView {
-                TemplateListView()
+                RootRouterView()
             }
         }
         .modelContainer(for: [TodoTemplate.self, PrepSession.self, PrepSessionTask.self])
