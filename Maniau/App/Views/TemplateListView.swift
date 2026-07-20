@@ -32,11 +32,13 @@ struct TemplateListView: View {
                     NavigationLink(destination: HomeLocationSetupView()) {
                         Image(systemName: "house")
                     }
+                    .accessibilityLabel("自宅の位置を設定")
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     NavigationLink(destination: HistoryView()) {
                         Image(systemName: "clock.arrow.circlepath")
                     }
+                    .accessibilityLabel("履歴")
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
