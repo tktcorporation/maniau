@@ -62,7 +62,7 @@ CoreLocation の region monitoring は OS レベルで登録されるため、�
 - **位置情報権限が不足する場合** — ヘルスチェックで拒否・When In Use のみと分かっても先には進める。Live Activity とメインアプリの双方に手動の「家を出た」ボタンを常設し、GPS が使えなくても記録が完結するようにする
 - **Live Activity が起動できない場合** — `Activity.request` が失敗しても、TODO 消化・GPS 監視・記録自体は独立して動作させる。Live Activity は補助的な表示という位置づけにする
 - **アプリ再起動時の状態復元** — 進行中セッション中にアプリが終了しても、再起動時に SwiftData から未完了の `PrepSession` を検出し、`Activity<PrepActivityAttributes>.activities` から対応する Live Activity を再紐付けする
-- **二重セッション防止** — 進行中セッションがある状態で新規セッションを開始しようとしたら、継続か破棄かをユーザーに確認する
+- **二重セッション防止** — 進行中の `PrepSession`（`departedAt == nil`）が存在する間は、ルート画面が新規セッション開始 UI（`TemplateListView`）ではなく進行中セッション画面（`SessionView`）を表示する。新規セッション開始 UI 自体が到達不能になるため、確認ダイアログは不要
 
 ## テスト方針
 

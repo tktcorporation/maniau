@@ -9,6 +9,10 @@ enum SessionRestorer {
     /// 判定条件を1箇所にまとめることで両者の定義がズレることを防ぐ。
     static let ongoingSessionPredicate = #Predicate<PrepSession> { $0.departedAt == nil }
 
+    /// 未完了セッションを1回限りの `fetch` で取得する。アプリ内では `RootRouterView` が
+    /// `ongoingSessionPredicate` を直接 `@Query` に渡してリアクティブに監視しており、この関数は
+    /// 呼び出されていない。SwiftUI の変更検知が使えない文脈（バックグラウンドタスクなど）で
+    /// 一時点の状態を単発取得したい場合向けに残している。
     static func findOngoingSession(context: ModelContext) throws -> PrepSession? {
         var descriptor = FetchDescriptor<PrepSession>(predicate: ongoingSessionPredicate)
         descriptor.fetchLimit = 1
