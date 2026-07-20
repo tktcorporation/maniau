@@ -1,5 +1,8 @@
 import SwiftUI
 import SwiftData
+import OSLog
+
+private let logger = Logger(subsystem: "com.tktcorporation.maniau", category: "TemplateListView")
 
 struct TemplateListView: View {
     @Environment(\.modelContext) private var context
@@ -44,12 +47,18 @@ struct TemplateListView: View {
 
     /// セッション開始後は `RootRouterView` の `@Query` が新規 `PrepSession` を検知して
     /// `SessionView` へルーティングするため、生成結果を自身では使わない。
+    /// 保存失敗時はUI上でユーザーに通知しない（`SessionView` の既存方針に合わせる）が、
+    /// 診断できるようログにだけ残す。
     private func startSession() {
-        _ = try? SessionFactory.makeSession(
-            targetDepartureTime: targetDepartureTime,
-            templates: templates,
-            context: context
-        )
+        do {
+            _ = try SessionFactory.makeSession(
+                targetDepartureTime: targetDepartureTime,
+                templates: templates,
+                context: context
+            )
+        } catch {
+            logger.error("Failed to start session: \(error)")
+        }
     }
 
     private func addTemplate() {

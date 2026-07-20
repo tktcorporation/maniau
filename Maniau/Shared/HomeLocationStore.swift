@@ -8,14 +8,16 @@ enum HomeLocationStore {
     static let latitudeKey = "homeLatitude"
     static let longitudeKey = "homeLongitude"
 
-    static func load() -> CLLocationCoordinate2D? {
-        let defaults = UserDefaults.standard
-        guard defaults.object(forKey: latitudeKey) != nil,
-              defaults.object(forKey: longitudeKey) != nil else {
+    /// `store` はテストで実 `UserDefaults.standard` を汚さずに検証できるよう注入可能にしている
+    /// （`LocationMonitor.init(manager:)` と同じDI方針）。本番コードの呼び出し側は省略時の
+    /// デフォルト引数 `.standard` に依存する。
+    static func load(store: UserDefaults = .standard) -> CLLocationCoordinate2D? {
+        guard store.object(forKey: latitudeKey) != nil,
+              store.object(forKey: longitudeKey) != nil else {
             return nil
         }
-        let latitude = defaults.double(forKey: latitudeKey)
-        let longitude = defaults.double(forKey: longitudeKey)
+        let latitude = store.double(forKey: latitudeKey)
+        let longitude = store.double(forKey: longitudeKey)
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 }

@@ -1,4 +1,7 @@
 import CoreLocation
+import OSLog
+
+private let logger = Logger(subsystem: "com.tktcorporation.maniau", category: "LocationMonitor")
 
 /// 自宅ジオフェンスの監視を担当する。`CLLocationManager` への依存は薄く保ち、
 /// リージョン組み立てロジック（`makeHomeRegion`）だけを純粋関数としてユニットテスト対象にする。
@@ -46,5 +49,12 @@ extension LocationMonitor: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         guard region.identifier == Self.homeRegionIdentifier else { return }
         onExitHome?()
+    }
+
+    /// リージョン登録失敗（例: `.authorizedWhenInUse` しか許可されていない、監視中に許可が
+    /// 取り消された等）はOSからの通知が無いと完全に不可視になるため、ログにだけ残す。
+    /// ユーザー向けの通知は別タスクの範囲。
+    func locationManager(_ manager: CLLocationManager, monitoringDidFailFor region: CLRegion?, withError error: Error) {
+        logger.error("Region monitoring failed for \(region?.identifier ?? "unknown"): \(error)")
     }
 }
